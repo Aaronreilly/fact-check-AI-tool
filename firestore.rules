@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: posts
+    // Document ID: auto-generated
+    // Fields:
+    //   - content: string (required) - The news content
+    //   - status: string (required, enum: ['TRUE', 'FALSE'])
+    //   - timestamp: timestamp (required)
+    //   - language: string (optional)
+    //   - source: string (optional)
+    //   - category: string (optional)
+    //   - location: string (optional)
+    //
+    // Collection: misinformation
+    // Document ID: auto-generated
+    // Fields:
+    //   - claim: string (required)
+    //   - source: string (optional)
+    //   - timestamp: timestamp (required)
+    //   - isMisinformation: bool (required)
+    //   - confidence: number (optional)
+    //   - matchedFacts: list (optional)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "raaron@karunya.edu.in" && request.auth.token.email_verified == true));
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll(['content', 'status', 'timestamp']) &&
+             data.content is string && data.content.size() > 0 && data.content.size() < 5000 &&
+             data.status in ['TRUE', 'FALSE'] &&
+             data.timestamp is timestamp;
+    }
+
+    function isValidMisinfo(data) {
+      return data.keys().hasAll(['claim', 'timestamp', 'isMisinformation']) &&
+             data.claim is string && data.claim.size() > 0 &&
+             data.isMisinformation is bool &&
+             data.timestamp is timestamp;
+    }
+
+    function isValidManualCheck(data) {
+      return data.keys().hasAll(['claim', 'result', 'timestamp', 'userId']) &&
+             data.claim is string && data.claim.size() > 0 &&
+             data.timestamp is timestamp &&
+             data.userId is string && data.userId == request.auth.uid;
+    }
+
+    // Rules
+    match /test/{docId} {
+      allow read: if isAuthenticated();
+    }
+
+    match /manual_checks/{checkId} {
+      // Manual checks are private to the user who performed them
+      allow get: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow list: if isAuthenticated() && request.query.limit <= 100 && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidManualCheck(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      // Allow everyone to read the news feed
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidPost(request.resource.data);
+      allow update: if isAuthenticated() && isValidPost(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /misinformation/{misinfoId} {
+      // Misinformation archive is readable by everyone
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidMisinfo(request.resource.data);
+      allow update: if isAdmin() && isValidMisinfo(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if false; // Managed via admin/backend
+    }
+  }
+}

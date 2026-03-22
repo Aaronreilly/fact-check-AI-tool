@@ -1,0 +1,15 @@
+{
+  "projectId": "fact-check-ai-a7bc9",
+  "appId": "1:40264913596:web:5252f16cc8f8795a8536b9",
+  "apiKey": "AIzaSyDRtMwJpvdnm4Bh1BbpA-pcvGBrdulhNv0",
+  "authDomain": "fact-check-ai-a7bc9.firebaseapp.com",
+  "storageBucket": "fact-check-ai-a7bc9.firebasestorage.app",
+  "messagingSenderId": "40264913596",
+  "measurementId": "G-RLWNBRQLGF",
+  "auth": "import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink } from 'firebase/auth';\n// existing app init...\nexport const auth = getAuth(app);",
+  "emailLinkMode": "const [emailLinkMode, setEmailLinkMode] = useState(false);",
+  "sendLink": "const sendLink = async () => {\n  const actionCodeSettings = {\n    url: window.location.href,\n    handleCodeInApp: true,\n  };\n  try {\n    await sendSignInLinkToEmail(auth, email, actionCodeSettings);\n    window.localStorage.setItem('emailForSignIn', email);\n    alert('Email link sent. Check your inbox.');\n  } catch (e) { console.error(e); setError('Failed to send link.'); }\n};",
+  "loginButtons": "<button onClick={() => setEmailLinkMode(!emailLinkMode)}>\n  {emailLinkMode ? 'Back to password login':'Use email link login'}\n</button>\n{emailLinkMode && <button onClick={sendLink}>Send Sign-in Link</button>}",
+  "useEffect": "useEffect(() => {\n if (isSignInWithEmailLink(auth, window.location.href)) {\n   let email = window.localStorage.getItem('emailForSignIn') || '';\n   if (!email) email = window.prompt('Please provide your email for confirmation');\n   signInWithEmailLink(auth, email, window.location.href)\n     .then(() => window.localStorage.removeItem('emailForSignIn'))\n     .catch(console.error);\n }\n}, []);",
+  "handleGoogleLogin": "const handleGoogleLogin = async () => {\n try {\n   await signInWithRedirect(auth, new GoogleAuthProvider());\n } catch(e){ console.error(e); }\n};"
+}

@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "Post": {
+      "title": "Social Media Post",
+      "description": "A post fetched from social media for verification.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The original content of the post."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processed"],
+          "description": "The current processing status of the post."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the post was fetched."
+        },
+        "language": {
+          "type": "string",
+          "description": "Detected language of the post."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source platform (e.g., X, Facebook)."
+        }
+      },
+      "required": ["text", "status", "timestamp"]
+    },
+    "Misinformation": {
+      "title": "Flagged Misinformation",
+      "description": "A post that has been verified as misinformation.",
+      "type": "object",
+      "properties": {
+        "original": {
+          "type": "string",
+          "description": "The original content of the post."
+        },
+        "cleaned": {
+          "type": "string",
+          "description": "The optimized claim text."
+        },
+        "closest_fact": {
+          "type": "string",
+          "description": "The verified fact that contradicts the claim."
+        },
+        "score": {
+          "type": "number",
+          "description": "The semantic similarity score."
+        },
+        "label": {
+          "type": "string",
+          "enum": ["FALSE", "NEEDS REVIEW"],
+          "description": "The verification result label."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the verification was performed."
+        }
+      },
+      "required": ["original", "cleaned", "closest_fact", "score", "label"]
+    },
+    "ManualCheck": {
+      "title": "Manual Fact Check",
+      "description": "A manual fact check performed by a user.",
+      "type": "object",
+      "properties": {
+        "claim": { "type": "string" },
+        "result": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["claim", "result", "timestamp", "userId"]
+    }
+  },
+  "firestore": {
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Queue of posts waiting for processing."
+    },
+    "/misinformation/{misinfoId}": {
+      "schema": "Misinformation",
+      "description": "Archive of flagged misinformation claims."
+    },
+    "/manual_checks/{checkId}": {
+      "schema": "ManualCheck",
+      "description": "History of manual fact checks."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Automated Fact-Checker for Vernacular News",
+  "description": "A high-performance pipeline for monitoring social media misinformation using semantic similarity and real-time X API integration.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
