@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: fact-check-ai-tool
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: NODE_ENV=production node dist/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_GROQ_API_KEY
+        scope: build
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
